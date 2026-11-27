@@ -27,10 +27,17 @@ import { buildDossier } from "./vendor/makefun-frontend.ts";
 const repoRoot = fileURLToPath(new URL(".", import.meta.url));
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Start from a clean output directory so a stale file from an earlier run
-// can never ride along with the entry.
-rmSync(outputDir, { recursive: true, force: true });
-mkdirSync(outputDir, { recursive: true });
+// Empty the output directory's contents without removing the directory
+// itself: in the grader /output is a mounted volume, and removing the
+// mount point fails (rmdir EBUSY) — that failed the round-1 grade run
+// (run_completes, exit 1). Clearing contents keeps the same guarantee
+// (no stale file rides along) on a mount point and on a plain directory.
+if (!existsSync(outputDir)) {
+  mkdirSync(outputDir, { recursive: true });
+}
+for (const name of readdirSync(outputDir)) {
+  rmSync(join(outputDir, name), { recursive: true, force: true });
+}
 
 // Deterministic copy: list every file under a directory, paths relative
 // to it, in a fixed sorted order, and copy in that order. Directory
