@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday Finds — Black Friday Deal Finder 2026</title>
+<meta name="description" content="29 real Black Friday 2026 deals from 7 stores, each price checked on Nov 27, 2026, with an honest is-it-really-a-deal signal.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <p class="kicker">Black Friday · Nov 27–30, 2026</p>
+    <h1>Friday Finds</h1>
+    <p class="tagline">Real deals, checked today — not list-price theatre.</p>
+    <p class="method">Every price below was read on <strong>Nov 27, 2026, 3:10 PM CST</strong>
+    from the deals source named on each card. Discounts are computed from the sale
+    price and the usual price shown. “New low” is claimed only where a source states
+    a lowest-ever price. Prices move all day on Black Friday — confirm at checkout.</p>
+    <p class="stats" id="stats">Loading deals…</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="controls" aria-label="Search and filter deals">
+    <label>Search
+      <input id="search" type="search" placeholder="Search a product, e.g. AirPods" autocomplete="off">
+    </label>
+    <label>Category
+      <select id="category"></select>
+    </label>
+    <label>Store
+      <select id="store"></select>
+    </label>
+    <label>Discount
+      <select id="discount">
+        <option value="all">Any discount</option>
+        <option value="50">50% off or more</option>
+        <option value="30">30–49% off</option>
+        <option value="under30">Under 30% off</option>
+      </select>
+    </label>
+    <label>Sort by
+      <select id="sort">
+        <option value="discount">Biggest discount first</option>
+        <option value="price">Lowest price first</option>
+        <option value="checked">Most recently checked first</option>
+      </select>
+    </label>
+    <button id="reset" type="button">Clear filters</button>
+  </section>
+
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+
+  <section class="notes">
+    <h2>How to read a card</h2>
+    <ul>
+      <li><strong>New low</strong> — a source states this is the lowest price ever for the item.</li>
+      <li><strong>Good price</strong> — a deep cut: 35% off or at least $150 saved.</li>
+      <li><strong>Routine sale</strong> — a real discount, but no evidence it is a historic low.</li>
+      <li>“View at” opens the store’s search for that exact product, so you can check the live price before you buy.</li>
+      <li>Same product, two stores? AirPods Pro 3 are $149 at both Amazon and Walmart; Beats Studio Pro are $129.99 at Costco vs $149.99 at Target.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Friday Finds — a Black Friday 2026 deal finder. Prices checked Nov 27, 2026, 3:10 PM CST.
+    Sources: Houston News Network Black Friday 2026 ads roundup, cross-checked against
+    CNN Underscored’s Amazon Black Friday coverage. Not affiliated with any store named here.</p>
+  </div>
+</footer>
+</body>
+</html>
