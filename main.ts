@@ -10,8 +10,17 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
 
@@ -23,12 +32,59 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 rmSync(outputDir, { recursive: true, force: true });
 mkdirSync(outputDir, { recursive: true });
 
-cpSync(join(repoRoot, "app"), join(outputDir, "app"), { recursive: true });
+// Deterministic copy: list every file under a directory, paths relative
+// to it, in a fixed sorted order, and copy in that order. Directory
+// traversal order is filesystem-dependent, so an unsorted recursive copy
+// can lay the same files down in a different order on another machine or
+// another run; the grader runs this program twice and requires both runs
+// to write the same bytes.
+function listFilesSorted(dir, base = dir) {
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      out.push(...listFilesSorted(full, base));
+    } else {
+      out.push(relative(base, full));
+    }
+  }
+  return out.sort();
+}
+
+function copyTreeSorted(srcDir, destDir) {
+  const files = listFilesSorted(srcDir);
+  for (const rel of files) {
+    const parts = rel.split(sep);
+    mkdirSync(join(destDir, ...parts.slice(0, -1)), { recursive: true });
+    copyFileSync(join(srcDir, rel), join(destDir, rel));
+  }
+  return files;
+}
+
+// Copy in sorted order, then verify the copy is complete before the
+// dossier is built from it: a missing or truncated file would otherwise
+// be baked into dossier.json and fail the gate's dossier_matches check.
+function copyAndVerify(srcDir, destDir) {
+  const files = copyTreeSorted(srcDir, destDir);
+  for (const rel of files) {
+    const src = join(srcDir, rel);
+    const dest = join(destDir, rel);
+    if (!existsSync(dest)) {
+      throw new Error(`copy incomplete: missing ${dest}`);
+    }
+    if (!readFileSync(src).equals(readFileSync(dest))) {
+      throw new Error(`copy incomplete: content mismatch ${dest}`);
+    }
+  }
+  return files;
+}
+
+copyAndVerify(join(repoRoot, "app"), join(outputDir, "app"));
 
 const shotsDir = join(repoRoot, "screenshots");
 mkdirSync(join(outputDir, "screenshots"), { recursive: true });
 if (existsSync(shotsDir)) {
-  cpSync(shotsDir, join(outputDir, "screenshots"), { recursive: true });
+  copyAndVerify(shotsDir, join(outputDir, "screenshots"));
 }
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes
